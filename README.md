@@ -196,3 +196,12 @@ from this repo and do not fix.
 
 The code is MIT. The platform is not: using the CK Spatial Fabric is governed by
 the Crowded Kingdoms API Terms of Service and the SDK Developer Terms.
+
+Dependencies carry their own licences — see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), regenerated with
+`npm run notices`. If you ship a game built from this repo you are
+redistributing them, and two of them are worth reading before you do.
+
+Shipping a game? [`legal/`](legal/) has starting-point terms of service and a
+privacy notice for your own players. You need your own — these are not legal
+advice.

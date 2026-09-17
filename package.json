@@ -17,6 +17,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
+    "notices": "node scripts/gen-third-party-notices.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test:unit && npm run test:headers",

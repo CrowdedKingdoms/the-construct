@@ -68,7 +68,22 @@ A checklist, in the order that keeps everything working at every step.
 - [ ] Watch the presence rule in your automations: nothing ticks while nobody
       plays.
 
-## 8. Things this starter leaves to you
+## 8. Publish your own terms
+
+Before a player can sign up or play, your game needs its own terms of service
+and privacy notice. Yours, not ours — your players are your players, and if you
+publish to the Crowdy Marketplace the API Terms of Service require it.
+
+- [ ] Start from [`legal/`](../legal/) — a game ToS template and a privacy notice
+      template, with a checklist
+- [ ] Replace every `[BRACKETED]` placeholder, delete what does not apply
+- [ ] Make sure the privacy notice matches what your game actually collects,
+      including any analytics you added
+- [ ] Say that the game runs on Crowded Kingdoms infrastructure and that data
+      passes through it — there is a section for it
+- [ ] Get them reviewed, then publish them at a stable URL and link them
+
+## 9. Things this starter leaves to you
 
 - Teams/guilds, channels, the Overworld PKCE lobby, marketplace listings,
   native clients. Each has a platform surface; see
