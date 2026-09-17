@@ -186,5 +186,13 @@ unless you are working with the platform team. `npm run check:pin` enforces it.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The Crowded Kingdoms platform and the CrowdyJS
-SDK have their own terms.
+MIT — see [LICENSE](LICENSE). Names and logos are not covered by it — see
+[TRADEMARKS.md](TRADEMARKS.md).
+
+Fork it. That is what it is for, and your fork is yours. We do not take pull
+requests, and a fork is not reviewed, endorsed, supported, maintained, or
+secured by CK — what you ship from it is yours, including anything you inherit
+from this repo and do not fix.
+
+The code is MIT. The platform is not: using the CK Spatial Fabric is governed by
+the Crowded Kingdoms API Terms of Service and the SDK Developer Terms.
