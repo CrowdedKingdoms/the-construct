@@ -52,8 +52,8 @@ async function mintAppSession(pageOrigin: string) {
     id: appId!,
     route: {
       appId: String(minted.appId ?? appId),
-      gameApiUrl: null,
-      gameApiWsUrl: null,
+      applicationApiUrl: null,
+      applicationApiWsUrl: null,
       discoveryUrl: null,
       expiresAt: minted.expiresAt,
     },

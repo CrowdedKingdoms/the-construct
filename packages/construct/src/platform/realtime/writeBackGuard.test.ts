@@ -22,6 +22,7 @@ function forbidden(): Error {
 
 /** The real SDK store over a fake client: `serverVoxels` is the server's copy (null: never stored). */
 function storeWith(update: () => Promise<unknown>, serverVoxels: Uint8Array | null) {
+  const handlers: Record<string, (notification: Record<string, unknown>) => void> = {};
   const client = {
     chunks: {
       update: vi.fn(update),
@@ -30,13 +31,42 @@ function storeWith(update: () => Promise<unknown>, serverVoxels: Uint8Array | nu
       ),
       byDistance: vi.fn(async () => ({ chunks: [] })),
     },
-    udp: { sendVoxelUpdate: vi.fn(async () => true) },
+    udp: {
+      sendVoxelUpdate: vi.fn(
+        async (req: {
+          uuid: string;
+          sequenceNumber: number;
+          voxel: { x: number; y: number; z: number };
+          voxelType: number;
+          voxelState?: string;
+          chunk: { x: string; y: string; z: string };
+        }) => {
+          handlers.voxelUpdate?.({
+            chunkX: Number(req.chunk.x),
+            chunkY: Number(req.chunk.y),
+            chunkZ: Number(req.chunk.z),
+            voxelX: req.voxel.x,
+            voxelY: req.voxel.y,
+            voxelZ: req.voxel.z,
+            voxelType: req.voxelType,
+            voxelState: req.voxelState,
+            uuid: req.uuid,
+            sequenceNumber: req.sequenceNumber,
+            epochMillis: Date.now(),
+          });
+          return true;
+        },
+      ),
+    },
   };
   const ctx = {
     appId: '1',
     client,
     ticker: { every: () => () => undefined },
-    on: () => () => undefined,
+    on: (kind: string, fn: (notification: Record<string, unknown>) => void) => {
+      handlers[kind] = fn;
+      return () => undefined;
+    },
     trackSend: () => undefined,
     setSendTracker: () => undefined,
     onDispose: () => undefined,

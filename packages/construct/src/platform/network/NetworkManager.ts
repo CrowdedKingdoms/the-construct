@@ -58,8 +58,8 @@ export interface SessionUser {
 
 export interface AppRoute {
   appId: string;
-  gameApiUrl: string | null;
-  gameApiWsUrl: string | null;
+  applicationApiUrl: string | null;
+  applicationApiWsUrl: string | null;
   discoveryUrl: string | null;
   expiresAt: string;
 }
@@ -95,6 +95,31 @@ function graphqlEndpoint(url: string): string {
 
 function wsTwin(httpUrl: string): string {
   return httpUrl.replace(/^http(s?):/, (_m, secure: string) => `ws${secure}:`);
+}
+
+/** Read a stored route. Older visits saved the endpoint as `gameApiUrl`. */
+function parseStoredRoute(raw: string): AppRoute | null {
+  const parsed = JSON.parse(raw) as Record<string, unknown>;
+  if (parsed.appId == null || parsed.appId === '') return null;
+  const applicationApiUrl =
+    typeof parsed.applicationApiUrl === 'string'
+      ? parsed.applicationApiUrl
+      : typeof parsed.gameApiUrl === 'string'
+        ? parsed.gameApiUrl
+        : null;
+  const applicationApiWsUrl =
+    typeof parsed.applicationApiWsUrl === 'string'
+      ? parsed.applicationApiWsUrl
+      : typeof parsed.gameApiWsUrl === 'string'
+        ? parsed.gameApiWsUrl
+        : null;
+  return {
+    appId: String(parsed.appId),
+    applicationApiUrl,
+    applicationApiWsUrl,
+    discoveryUrl: typeof parsed.discoveryUrl === 'string' ? parsed.discoveryUrl : null,
+    expiresAt: typeof parsed.expiresAt === 'string' ? parsed.expiresAt : '',
+  };
 }
 
 export class NetworkManager {
@@ -211,7 +236,7 @@ export class NetworkManager {
     const raw = readScoped(savedRouteBase());
     let route: AppRoute | null;
     try {
-      route = raw ? (JSON.parse(raw) as AppRoute) : null;
+      route = raw ? parseStoredRoute(raw) : null;
     } catch {
       route = null;
     }
@@ -266,8 +291,8 @@ export class NetworkManager {
   private routeFrom(
     minted: {
       appId?: string | null;
-      gameApiUrl?: string | null;
-      gameApiWsUrl?: string | null;
+      applicationApiUrl?: string | null;
+      applicationApiWsUrl?: string | null;
       discoveryUrl?: string | null;
       expiresAt: string;
     },
@@ -275,8 +300,8 @@ export class NetworkManager {
   ): AppRoute {
     return {
       appId: String(minted.appId ?? fallbackAppId),
-      gameApiUrl: minted.gameApiUrl ?? null,
-      gameApiWsUrl: minted.gameApiWsUrl ?? null,
+      applicationApiUrl: minted.applicationApiUrl ?? null,
+      applicationApiWsUrl: minted.applicationApiWsUrl ?? null,
       discoveryUrl: minted.discoveryUrl ?? null,
       expiresAt: minted.expiresAt,
     };
@@ -324,9 +349,13 @@ export class NetworkManager {
     if (!token) throw new Error('Sign in before entering an app');
     if (this.route && this.route.appId !== route.appId) this.leaveApp();
 
-    const httpUrl = route.gameApiUrl ?? API_HTTP_URL;
-    const wsUrl = route.gameApiWsUrl ?? wsTwin(httpUrl);
-    if (!this.gameClient || !this.route || this.route.gameApiUrl !== route.gameApiUrl) {
+    const httpUrl = route.applicationApiUrl ?? API_HTTP_URL;
+    const wsUrl = route.applicationApiWsUrl ?? wsTwin(httpUrl);
+    if (
+      !this.gameClient ||
+      !this.route ||
+      this.route.applicationApiUrl !== route.applicationApiUrl
+    ) {
       this.disposeGameClient();
       this.gameClient = createCrowdyClient({
         httpUrl,

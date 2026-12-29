@@ -46,8 +46,8 @@ async function seedSession(page: Page): Promise<void> {
         `construct:app-route:${handle}`,
         JSON.stringify({
           appId: id,
-          gameApiUrl: null,
-          gameApiWsUrl: null,
+          applicationApiUrl: null,
+          applicationApiWsUrl: null,
           discoveryUrl: null,
           expiresAt,
         }),
