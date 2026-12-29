@@ -78,10 +78,12 @@ export async function signIn(log = console.log) {
 /** Mint an app token and build a client on the app's endpoint. */
 export async function enterApp(identity, appId, log = console.log) {
   const minted = await identity.portal.mintAppToken(appId);
-  const httpUrl = minted.applicationApiUrl ?? apiRoot();
+  const httpUrl = minted.applicationApiUrl ?? minted.gameApiUrl ?? apiRoot();
   const game = createCrowdyClient({
     ...(httpUrl ? { httpUrl } : {}),
-    ...(minted.applicationApiWsUrl ? { wsUrl: minted.applicationApiWsUrl } : {}),
+    ...((minted.applicationApiWsUrl ?? minted.gameApiWsUrl)
+      ? { wsUrl: minted.applicationApiWsUrl ?? minted.gameApiWsUrl }
+      : {}),
     realtime: { discoveryUrl: minted.discoveryUrl ?? undefined },
   });
   game.setToken(minted.token);
@@ -96,7 +98,7 @@ export async function enterApp(identity, appId, log = console.log) {
  */
 export async function developerOnApp(identity, appId, log = console.log) {
   const minted = await identity.portal.mintAppToken(appId);
-  const httpUrl = minted.applicationApiUrl ?? apiRoot();
+  const httpUrl = minted.applicationApiUrl ?? minted.gameApiUrl ?? apiRoot();
   const client = createCrowdyClient(httpUrl ? { httpUrl } : {});
   client.setToken(identity.getToken());
   log(`ck-exec for app ${appId}${httpUrl ? ` via ${httpUrl}` : ''}`);

@@ -293,6 +293,8 @@ export class NetworkManager {
       appId?: string | null;
       applicationApiUrl?: string | null;
       applicationApiWsUrl?: string | null;
+      gameApiUrl?: string | null;
+      gameApiWsUrl?: string | null;
       discoveryUrl?: string | null;
       expiresAt: string;
     },
@@ -300,8 +302,8 @@ export class NetworkManager {
   ): AppRoute {
     return {
       appId: String(minted.appId ?? fallbackAppId),
-      applicationApiUrl: minted.applicationApiUrl ?? null,
-      applicationApiWsUrl: minted.applicationApiWsUrl ?? null,
+      applicationApiUrl: minted.applicationApiUrl ?? minted.gameApiUrl ?? null,
+      applicationApiWsUrl: minted.applicationApiWsUrl ?? minted.gameApiWsUrl ?? null,
       discoveryUrl: minted.discoveryUrl ?? null,
       expiresAt: minted.expiresAt,
     };
