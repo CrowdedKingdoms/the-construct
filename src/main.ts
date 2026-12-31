@@ -268,6 +268,15 @@ async function startGame(): Promise<void> {
   game.disposers.push(
     network.events.on('realtime', (status) => network.log(`realtime: ${String(status)}`)),
   );
+  const onPlayerActivity = () => session.notePlayerActivity();
+  window.addEventListener('keydown', onPlayerActivity, true);
+  window.addEventListener('pointerdown', onPlayerActivity, true);
+  window.addEventListener('wheel', onPlayerActivity, true);
+  game.disposers.push(() => {
+    window.removeEventListener('keydown', onPlayerActivity, true);
+    window.removeEventListener('pointerdown', onPlayerActivity, true);
+    window.removeEventListener('wheel', onPlayerActivity, true);
+  });
 
   // Join where we left off (home only; programs re-spawn at their entry).
   const home = content.current.home;

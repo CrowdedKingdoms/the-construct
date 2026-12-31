@@ -13,7 +13,7 @@
 import type { SceneSize } from './GameScene';
 import type { SceneRouter } from './SceneRouter';
 import type { GameSession } from '../platform/GameSession';
-import { FLAG_IN_PROGRAM, FLAG_MOVING } from '../platform/realtime/actorCodec';
+import { FLAG_IN_PROGRAM, FLAG_MOVING, type Pose } from '../platform/realtime/actorCodec';
 import { chunkKey, worldToChunk } from '../platform/realtime/space';
 
 export class GameLoop {
@@ -21,6 +21,7 @@ export class GameLoop {
   private lastMs = 0;
   private lastChunkKey: string | null = null;
   private lastSavePatchMs = 0;
+  private lastPose: Pick<Pose, 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'roll'> | null = null;
   private rightInset = 0;
   private resizeObserver: ResizeObserver | null = null;
 
@@ -78,6 +79,17 @@ export class GameLoop {
 
     const pose = scene.localPose();
     const moving = Math.hypot(pose.vx, pose.vy, pose.vz) > 0.05;
+    if (this.lastPose && poseMovedOrLooked(this.lastPose, pose)) {
+      this.session.notePlayerActivity();
+    }
+    this.lastPose = {
+      x: pose.x,
+      y: pose.y,
+      z: pose.z,
+      yaw: pose.yaw,
+      pitch: pose.pitch,
+      roll: pose.roll,
+    };
     const flags =
       (pose.flags & ~(FLAG_MOVING | FLAG_IN_PROGRAM)) |
       (moving ? FLAG_MOVING : 0) |
@@ -103,4 +115,18 @@ export class GameLoop {
       this.session.rememberPosition(scene.id, pose);
     }
   }
+}
+
+function poseMovedOrLooked(
+  previous: Pick<Pose, 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'roll'>,
+  next: Pose,
+): boolean {
+  return (
+    previous.x !== next.x ||
+    previous.y !== next.y ||
+    previous.z !== next.z ||
+    previous.yaw !== next.yaw ||
+    previous.pitch !== next.pitch ||
+    previous.roll !== next.roll
+  );
 }

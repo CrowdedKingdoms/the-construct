@@ -29,7 +29,7 @@ export interface GuardedChunkStore {
     listener: (failure: ChunkWriteBackFailure<unknown, unknown>) => void,
   ): () => void;
   get(coord: ChunkCoord): { voxelStates: Map<number, unknown> } | undefined;
-  hydrate(coord: ChunkCoord): Promise<void>;
+  hydrate(coord: ChunkCoord): Promise<void | boolean>;
   seed(coord: ChunkCoord, voxels: Uint8Array, options?: { writeBack?: boolean }): void;
 }
 

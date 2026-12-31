@@ -34,7 +34,7 @@ the game's own server code, the world hub it deploys to ck-exec.
    **sign-in card**: one button, `portal.signIn`, and the browser leaves for
    Studio's `/authorize`.
 4. `network.enterApp(route)` — the token response already named the app's own
-   endpoint (`gameApiUrl`). The game client is built on that endpoint with the
+   endpoint (`applicationApiUrl`). The game client is built on that endpoint with the
    same token; `discoveryUrl` stays on the shared origin so a dead instance can
    be left. `bootstrap()` reads version floors and UDP status.
 5. `GameSession` — the facade scenes receive. `loadSave()` hydrates the typed

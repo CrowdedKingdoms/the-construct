@@ -7,6 +7,7 @@
  * with what the active scene reports.
  */
 import { NetworkManager } from './network/NetworkManager';
+import { resumeIdleRealtime } from './network/idleResume';
 import { FLAG_STUDIO_OPEN, NEUTRAL_POSE, type Pose } from './realtime/actorCodec';
 import { chunkInput, type ChunkCoord } from './realtime/space';
 import {
@@ -194,6 +195,19 @@ export class GameSession {
   feedPose(pose: Pose): void {
     if (!this.joinedFlag) return;
     this.world.self.setState(pose);
+  }
+
+  /**
+   * CrowdyJS 18.26 leaves an idle-released session `inactive` until the game
+   * reconnects. Call this on the player's next input (move, look, key, click).
+   */
+  notePlayerActivity(): void {
+    if (!this.joinedFlag || !this.network.hasGame) return;
+    if (!resumeIdleRealtime(this.network.game.realtime)) return;
+    this.network.log('realtime: reconnecting after idle');
+    void this.world.self.refresh().catch(() => {
+      // The send loop retries once the socket is back.
+    });
   }
 
   extraPoseFlags(): number {

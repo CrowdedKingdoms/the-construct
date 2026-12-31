@@ -43,8 +43,8 @@ async function mintAppSession(
     id: creds.appId,
     route: {
       appId: String(minted.appId ?? creds.appId),
-      gameApiUrl: null,
-      gameApiWsUrl: null,
+      applicationApiUrl: null,
+      applicationApiWsUrl: null,
       discoveryUrl: null,
       expiresAt: minted.expiresAt,
     },
